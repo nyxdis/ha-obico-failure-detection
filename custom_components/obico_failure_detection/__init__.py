@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.storage import Store
 
-from .coordinator import ObicoConfigEntry, ObicoCoordinator
+from .const import DOMAIN
+from .coordinator import STORAGE_VERSION, ObicoConfigEntry, ObicoCoordinator
 
 PLATFORMS = [
     Platform.BINARY_SENSOR,
@@ -31,3 +33,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ObicoConfigEntry) -> bo
     if unloaded:
         await entry.runtime_data.async_stop()
     return unloaded
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ObicoConfigEntry) -> None:
+    """Delete the saved state of a removed printer."""
+    await Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}").async_remove()

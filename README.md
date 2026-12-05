@@ -79,6 +79,8 @@ confidence can still be in the warning range when a failure is reported.
 triggers:
   - trigger: state
     entity_id: event.printer_failure
+    not_from: unavailable
+    not_to: unavailable
 actions:
   - action: button.press
     target:
@@ -88,6 +90,9 @@ actions:
       title: Print failure detected
       message: "Confidence: {{ states('sensor.printer_failure_confidence') }} %"
 ```
+
+The two `unavailable` lines keep the automation from running when the entity is
+briefly unavailable while the integration reloads.
 
 ## Development
 

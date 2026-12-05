@@ -6,6 +6,7 @@ import asyncio
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 import logging
+import math
 from typing import Any
 
 import aiohttp
@@ -24,6 +25,7 @@ from homeassistant.core import (
     HomeAssistant,
     callback,
 )
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.event import (
     async_track_state_change_event,
@@ -46,7 +48,6 @@ from .const import (
     DEFAULT_INTERVAL,
     DEFAULT_SENSITIVITY,
     DOMAIN,
-    FAILURE_COOLDOWN_SECONDS,
     REQUEST_TIMEOUT_SECONDS,
 )
 from .detection import DetectorState, Verdict, update
@@ -111,7 +112,14 @@ class ObicoCoordinator(DataUpdateCoordinator[DetectionData]):
         if (stored := await self._store.async_load()) is not None:
             self._state = DetectorState.from_dict(stored.get("state", {}))
             self.enabled = bool(stored.get("enabled", True))
-            self.data = DetectionData(state=self._state)
+            last_failure = stored.get("last_failure")
+            self.data = DetectionData(
+                state=self._state,
+                failure_detected=bool(stored.get("failure_detected", False)),
+                last_failure=(
+                    dt_util.parse_datetime(last_failure) if last_failure else None
+                ),
+            )
         interval = self.config_entry.options.get(CONF_INTERVAL, DEFAULT_INTERVAL)
         self._unsubscribe = [
             async_track_state_change_event(
@@ -141,7 +149,13 @@ class ObicoCoordinator(DataUpdateCoordinator[DetectionData]):
         self.async_update_listeners()
 
     def _storage_data(self) -> dict[str, Any]:
-        return {"state": self._state.as_dict(), "enabled": self.enabled}
+        last_failure = self.data.last_failure
+        return {
+            "state": self._state.as_dict(),
+            "enabled": self.enabled,
+            "failure_detected": self.data.failure_detected,
+            "last_failure": last_failure.isoformat() if last_failure else None,
+        }
 
     def _schedule_save(self) -> None:
         self._store.async_delay_save(self._storage_data, SAVE_DELAY_SECONDS)
@@ -152,7 +166,10 @@ class ObicoCoordinator(DataUpdateCoordinator[DetectionData]):
         old, new = event.data["old_state"], event.data["new_state"]
         if new is None or new.state not in self._active_states:
             return
-        if old is not None and old.state in self._active_states:
+        # A dropout or restart of the status entity is not a new print.
+        if old is None or old.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+            return
+        if old.state in self._active_states:
             return
         self._state.reset_for_print()
         self._schedule_save()
@@ -195,10 +212,7 @@ class ObicoCoordinator(DataUpdateCoordinator[DetectionData]):
         verdict = update(self._state, detections, sensitivity)
         last_failure = self.data.last_failure
         failure_detected = self.data.failure_detected
-        cooled_down = last_failure is None or now - last_failure >= timedelta(
-            seconds=FAILURE_COOLDOWN_SECONDS
-        )
-        fire = verdict.failing and cooled_down
+        fire = verdict.failing
         if fire:
             failure_detected = True
             last_failure = now
@@ -217,7 +231,14 @@ class ObicoCoordinator(DataUpdateCoordinator[DetectionData]):
             # Start counting again, so the same failure is not reported on
             # every following frame.
             self._state.reset_for_print()
-        self._schedule_save()
+        if self._state.lifetime_frame % 30 == 0:
+            # async_delay_save moves the write back on every call, so during a
+            # print it would never happen.
+            self.config_entry.async_create_task(
+                self.hass, self._store.async_save(self._storage_data()), "save state"
+            )
+        else:
+            self._schedule_save()
 
     async def _async_fetch_detections(self) -> list[Any]:
         """Ask the ML server about the camera's current image."""
@@ -252,6 +273,15 @@ class ObicoCoordinator(DataUpdateCoordinator[DetectionData]):
         detections = result.get("detections") if isinstance(result, dict) else None
         if not isinstance(detections, list):
             raise ObicoError("ML server answer has no detections list")
+        if not all(
+            isinstance(item, list | tuple)
+            and len(item) >= 2
+            and isinstance(item[1], int | float)
+            and not isinstance(item[1], bool)
+            and math.isfinite(item[1])
+            for item in detections
+        ):
+            raise ObicoError("ML server answer has malformed detections")
         return detections
 
     async def _async_light_on(self) -> None:
@@ -262,6 +292,9 @@ class ObicoCoordinator(DataUpdateCoordinator[DetectionData]):
         state = self.hass.states.get(light)
         if state is None or state.state != STATE_OFF:
             return
-        await self.hass.services.async_call(
-            "light", SERVICE_TURN_ON, {ATTR_ENTITY_ID: light}, blocking=True
-        )
+        try:
+            await self.hass.services.async_call(
+                "light", SERVICE_TURN_ON, {ATTR_ENTITY_ID: light}, blocking=True
+            )
+        except HomeAssistantError as err:
+            _LOGGER.warning("Could not turn on %s: %s", light, err)

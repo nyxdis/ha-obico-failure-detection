@@ -21,8 +21,6 @@ DEFAULT_ACTIVE_STATES: Final = ["printing", "running"]
 DEFAULT_INTERVAL: Final = 10
 DEFAULT_SENSITIVITY: Final = 1.0
 
-# Minimum time between two failure events, as in Obico's own alerting.
-FAILURE_COOLDOWN_SECONDS: Final = 60
 REQUEST_TIMEOUT_SECONDS: Final = 30
 
 EVENT_FAILURE_DETECTED: Final = "failure_detected"

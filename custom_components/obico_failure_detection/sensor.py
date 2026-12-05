@@ -17,7 +17,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import DetectionData, ObicoConfigEntry, ObicoCoordinator
-from .entity import ObicoEntity, ObicoStateEntity
+from .entity import ObicoEntity
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -117,41 +117,27 @@ async def async_setup_entry(
 ) -> None:
     """Add the sensors of one printer."""
     coordinator = entry.runtime_data
-    async_add_entities(
-        (ObicoCheckSensor if description.from_check else ObicoStateSensor)(
-            coordinator, description
-        )
-        for description in SENSORS
-    )
+    async_add_entities(ObicoSensor(coordinator, description) for description in SENSORS)
 
 
-class _ObicoSensor(SensorEntity):
+class ObicoSensor(ObicoEntity, SensorEntity):
+    """A value of the last check, or one that outlives a failed check."""
+
     entity_description: ObicoSensorDescription
-    coordinator: ObicoCoordinator
+
+    def __init__(
+        self, coordinator: ObicoCoordinator, description: ObicoSensorDescription
+    ) -> None:
+        """Set up the sensor."""
+        super().__init__(coordinator, description.key)
+        self.entity_description = description
+
+    @property
+    def available(self) -> bool:
+        """Return whether the value is valid; check values need a working check."""
+        return not self.entity_description.from_check or super().available
 
     @property
     def native_value(self) -> float | int | datetime | None:
         """Return the value from the coordinator's data."""
         return self.entity_description.value_fn(self.coordinator.data)
-
-
-class ObicoCheckSensor(_ObicoSensor, ObicoEntity):
-    """A value of the last check."""
-
-    def __init__(
-        self, coordinator: ObicoCoordinator, description: ObicoSensorDescription
-    ) -> None:
-        """Set up the sensor."""
-        super().__init__(coordinator, description.key)
-        self.entity_description = description
-
-
-class ObicoStateSensor(_ObicoSensor, ObicoStateEntity):
-    """A value that outlives a failed check."""
-
-    def __init__(
-        self, coordinator: ObicoCoordinator, description: ObicoSensorDescription
-    ) -> None:
-        """Set up the sensor."""
-        super().__init__(coordinator, description.key)
-        self.entity_description = description
