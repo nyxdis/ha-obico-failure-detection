@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Icon of the Obico Failure Detection integration: a nozzle, a tangle of filament and a warning sign. -->
+  <rect x="8" y="8" width="240" height="240" rx="54" fill="#1f2937"/>
+  <!-- hotend -->
+  <rect x="112" y="26" width="32" height="20" fill="#9ca3af"/>
+  <rect x="84" y="44" width="88" height="40" rx="8" fill="#e5e7eb"/>
+  <polygon points="102,84 154,84 137,112 119,112" fill="#fbbf24"/>
+  <!-- failed print: spaghetti -->
+  <path d="M128 112 C128 136 70 124 66 152 C62 182 138 140 136 170 C134 198 52 172 62 204 C70 228 150 226 142 198 C136 176 88 190 96 162"
+        fill="none" stroke="#38bdf8" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- warning sign -->
+  <path d="M186 138 L232 218 L140 218 Z" fill="#fbbf24" stroke="#1f2937" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M186 138 L232 218 L140 218 Z" fill="#fbbf24" stroke="#fbbf24" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="181" y="164" width="10" height="28" rx="5" fill="#1f2937"/>
+  <circle cx="186" cy="204" r="6" fill="#1f2937"/>
+</svg>
