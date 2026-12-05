@@ -1,0 +1,14 @@
+{
+  "domain": "obico_failure_detection",
+  "name": "Obico Failure Detection",
+  "codeowners": [
+    "@nyxdis"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/nyxdis/ha-obico-failure-detection",
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/nyxdis/ha-obico-failure-detection/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

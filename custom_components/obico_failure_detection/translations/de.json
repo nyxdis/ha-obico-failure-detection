@@ -1,0 +1,123 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Drucker überwachen",
+        "description": "Benötigt einen laufenden Obico-ML-Server (ml_api), der dieses Home Assistant erreichen kann.",
+        "data": {
+          "name": "Name",
+          "host": "URL des ML-Servers",
+          "token": "Token des ML-Servers",
+          "camera_entity": "Kamera",
+          "status_entity": "Entität für den Druckstatus",
+          "active_states": "Zustände, die „druckt“ bedeuten",
+          "home_assistant_url": "Home-Assistant-URL für den ML-Server",
+          "light_entity": "Licht des Druckers"
+        },
+        "data_description": {
+          "host": "Basis-URL des Obico-ML-Servers, ohne /p/ oder /hc/.",
+          "token": "Der Wert von ML_API_TOKEN auf dem ML-Server.",
+          "status_entity": "Geprüft wird nur, solange diese Entität einen der Zustände unten hat. Der Wechsel in einen davon gilt als neuer oder fortgesetzter Druck.",
+          "home_assistant_url": "Der ML-Server holt das Kamerabild von dieser Adresse; sie muss vom Server aus erreichbar sein.",
+          "light_entity": "Optional. Wird eingeschaltet, wenn der Druck beginnt, und vor jeder Prüfung, falls es aus ist, damit die Kamera den Druck sieht."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Der ML-Server hat auf die Statusabfrage nicht geantwortet.",
+      "invalid_auth": "Der ML-Server hat das Token abgelehnt."
+    },
+    "abort": {
+      "already_configured": "Diese Kamera wird bereits überwacht."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "interval": "Zeit zwischen zwei Prüfungen",
+          "sensitivity": "Empfindlichkeit",
+          "light_entity": "Licht des Druckers"
+        },
+        "data_description": {
+          "interval": "Obicos Schwellwerte sind auf etwa eine Prüfung alle 10 Sekunden abgestimmt.",
+          "sensitivity": "Über 1 werden Fehler früher gemeldet, unter 1 später.",
+          "light_entity": "Wird eingeschaltet, wenn der Druck beginnt, und vor jeder Prüfung, falls es aus ist, damit die Kamera den Druck sieht."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "failure_detected": {
+        "name": "Fehldruck erkannt"
+      }
+    },
+    "button": {
+      "check_now": {
+        "name": "Jetzt prüfen"
+      }
+    },
+    "event": {
+      "failure": {
+        "name": "Fehldruck",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "failure_detected": "Fehldruck erkannt"
+            }
+          }
+        }
+      }
+    },
+    "switch": {
+      "detection": {
+        "name": "Erkennung"
+      }
+    },
+    "sensor": {
+      "confidence": {
+        "name": "Fehldruck-Wahrscheinlichkeit"
+      },
+      "raw_score": {
+        "name": "Rohwert"
+      },
+      "last_check": {
+        "name": "Letzte Prüfung"
+      },
+      "last_failure": {
+        "name": "Letzter Fehldruck"
+      },
+      "detections": {
+        "name": "Erkennungen"
+      },
+      "adjusted_ewm_mean": {
+        "name": "Bereinigter Mittelwert"
+      },
+      "rolling_mean_diff": {
+        "name": "Differenz der gleitenden Mittel"
+      },
+      "warning_threshold": {
+        "name": "Warnschwelle"
+      },
+      "failure_threshold": {
+        "name": "Fehlerschwelle"
+      },
+      "ewm_mean": {
+        "name": "Gewichteter Mittelwert"
+      },
+      "rolling_mean_short": {
+        "name": "Kurzes gleitendes Mittel"
+      },
+      "rolling_mean_long": {
+        "name": "Langes gleitendes Mittel"
+      },
+      "current_frame": {
+        "name": "Bilder in diesem Druck"
+      },
+      "lifetime_frame": {
+        "name": "Bilder insgesamt"
+      }
+    }
+  }
+}
