@@ -29,8 +29,24 @@ is up to your automations.
 
 ## Installation
 
-Copy `custom_components/obico_failure_detection` into the `custom_components`
-folder of your Home Assistant configuration and restart Home Assistant.
+### With HACS
+
+The integration is not in the HACS default list yet, so add it as a custom
+repository first:
+
+1. In HACS, open the menu in the top right corner and choose Custom
+   repositories.
+2. Enter `https://github.com/nyxdis/ha-obico-failure-detection`, choose the
+   type Integration and select Add.
+3. Search for Obico Failure Detection in HACS and download it.
+4. Restart Home Assistant.
+
+### By hand
+
+Copy `custom_components/obico_failure_detection` from the
+[latest release](https://github.com/nyxdis/ha-obico-failure-detection/releases/latest)
+into the `custom_components` folder of your Home Assistant configuration and
+restart Home Assistant.
 
 ## Setup
 
