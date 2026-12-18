@@ -1,5 +1,9 @@
 # Obico Failure Detection for Home Assistant
 
+[![HACS Default](https://img.shields.io/badge/HACS-Default-blue?logo=homeassistantcommunitystore&logoColor=ccc)](https://hacs.xyz)
+[![CI](https://github.com/nyxdis/ha-obico-failure-detection/actions/workflows/ci.yml/badge.svg)](https://github.com/nyxdis/ha-obico-failure-detection/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/nyxdis/ha-obico-failure-detection/badge)](https://scorecard.dev/viewer/?uri=github.com/nyxdis/ha-obico-failure-detection)
+
 Watches a 3D printer's camera while it prints and tells Home Assistant when the
 print has failed ("spaghetti"). The images are judged by a self-hosted
 [Obico](https://www.obico.io/) ML server on your own network; nothing is sent
@@ -31,27 +35,28 @@ is up to your automations.
 
 ### With HACS
 
-The integration is not in the HACS default list yet, so add it as a custom
-repository first:
+[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=nyxdis&repository=ha-obico-failure-detection&category=integration)
 
-1. In HACS, open the menu in the top right corner and choose Custom
-   repositories.
-2. Enter `https://github.com/nyxdis/ha-obico-failure-detection`, choose the
-   type Integration and select Add.
-3. Search for Obico Failure Detection in HACS and download it.
-4. Restart Home Assistant.
+1. Select the button above, or search for Obico Failure Detection in HACS.
+2. Download the integration. The latest release is selected automatically.
+3. Restart Home Assistant.
 
 ### By hand
 
-Copy `custom_components/obico_failure_detection` from the
-[latest release](https://github.com/nyxdis/ha-obico-failure-detection/releases/latest)
-into the `custom_components` folder of your Home Assistant configuration and
-restart Home Assistant.
+1. Download the source code (zip) of the
+   [latest release](https://github.com/nyxdis/ha-obico-failure-detection/releases/latest)
+   and unpack it.
+2. Copy its `custom_components/obico_failure_detection` folder into the
+   `custom_components` folder of your Home Assistant configuration (next to
+   `configuration.yaml`; create the folder if it does not exist).
+3. Restart Home Assistant.
 
 ## Setup
 
-Go to Settings > Devices & services > Add integration > Obico Failure
-Detection and fill in:
+Select the button below, or go to Settings > Devices & services > Add
+integration > Obico Failure Detection, and fill in:
+
+[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=obico_failure_detection)
 
 | Field | What to enter |
 |---|---|
