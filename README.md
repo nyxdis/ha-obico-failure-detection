@@ -2,6 +2,7 @@
 
 [![HACS Default](https://img.shields.io/badge/HACS-Default-blue?logo=homeassistantcommunitystore&logoColor=ccc)](https://hacs.xyz)
 [![CI](https://github.com/nyxdis/ha-obico-failure-detection/actions/workflows/ci.yml/badge.svg)](https://github.com/nyxdis/ha-obico-failure-detection/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/nyxdis/ha-obico-failure-detection/badge)](https://scorecard.dev/viewer/?uri=github.com/nyxdis/ha-obico-failure-detection)
 
 Watches a 3D printer's camera while it prints and tells Home Assistant when the
 print has failed ("spaghetti"). The images are judged by a self-hosted
